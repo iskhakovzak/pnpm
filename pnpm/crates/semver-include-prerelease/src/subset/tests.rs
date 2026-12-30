@@ -119,3 +119,24 @@ fn any_version_comparator_does_not_exclude_0_0_0_prereleases() {
     assert!(is_semver_subset("* 0.0.0-0", ">=0.0.0-0 <0.0.0"));
     assert!(is_semver_subset(">=0.0.1 0.0.0-0", "1.0.0"));
 }
+
+#[test]
+fn hyphen_range_with_a_wildcard_upper_bound_has_no_ceiling() {
+    assert!(is_semver_subset("^2.0.0", "1.2.3 - x"));
+    assert!(is_semver_subset(">=1.2.3", "1.2.3 - *"));
+    assert!(is_semver_subset("1.2.3 - X", ">=1.2.3"));
+    assert!(is_semver_subset("1.5.0", "1 - 2 || 5 - x"));
+    assert!(is_semver_subset("1.0.0-rc.2", "1.0.0-rc.1 - x"));
+    assert!(is_semver_subset("^1.0.0 || ^5.0.0", "* - *"));
+    assert!(!is_semver_subset("1.2.2", "1.2.3 - x"));
+    assert!(!is_semver_subset("1.2.3 - x", "^1.2.3"));
+    assert!(!is_semver_subset("1.0.0-rc.1", "* - *"));
+}
+
+#[test]
+fn hyphen_range_with_reversed_bounds_matches_nothing() {
+    assert!(is_semver_subset("3 - 2", "^1.0.0"));
+    assert!(is_semver_subset("^1.2.0", "^1.0.0 || 3 - 2"));
+    assert!(!is_semver_subset("^1.0.0", "3 - 2"));
+    assert!(!is_semver_subset("^1.0.0", "2.0.0 - 1.0.0"));
+}

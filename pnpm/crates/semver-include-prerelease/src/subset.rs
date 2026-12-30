@@ -18,6 +18,7 @@ use token::npm_upper_bound;
 
 use crate::{
     is_valid_semver_range,
+    parse_strict_semver_range,
     split_comparators,
 };
 
@@ -245,7 +246,9 @@ fn parse_comparator_ranges(alternative: &str) -> Option<Vec<Range>> {
 fn parse_hyphen_comparator(left: &str, right: &str) -> Option<(Range, usize)> {
     Range::parse(left).ok()?;
     Range::parse(right).ok()?;
-    let range = format!("{left} - {right}").parse::<Range>().ok()?;
+    // `Range::parse` finds no range in a hyphen range whose upper bound is a
+    // wildcard or lies below its lower bound. npm reads both.
+    let range = parse_strict_semver_range(&format!("{left} - {right}"))?;
     Some((range, 3))
 }
 
